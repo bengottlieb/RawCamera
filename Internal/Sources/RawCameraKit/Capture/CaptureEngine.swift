@@ -1,9 +1,12 @@
 import AVFoundation
 
-/// Owns the capture session and fires RAW stills. Isolated to its own actor so session work stays off the main actor.
+/// Owns the capture session (RAW stills plus the processed video feed for the compare view) and fires RAW stills. Isolated to its own actor so session work stays off the main actor.
 actor CaptureEngine {
 	let session = AVCaptureSession()
 	let output = AVCapturePhotoOutput()
+	let videoOutput = AVCaptureVideoDataOutput()
+	/// Processed-feed receiver; `Sendable`, so the main actor can toggle it and read its stream directly.
+	nonisolated let video = VideoFrameReceiver()
 	private(set) var format: BayerFormat?
 	private var activeRuns = 0
 	private var inFlight: [Int64: PhotoCaptureDelegate] = [:]
@@ -19,7 +22,10 @@ actor CaptureEngine {
 		session.sessionPreset = .photo
 		if session.canAddInput(input) { session.addInput(input) }
 		if session.canAddOutput(output) { session.addOutput(output) }
+		addVideoOutput()
 		session.commitConfiguration()
+
+		// RAW support must survive adding the video output; the format log below shows what is still offered.
 
 		let chosen = try selectBayerFormat(device: device)
 		format = chosen

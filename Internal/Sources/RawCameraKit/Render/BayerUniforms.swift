@@ -1,7 +1,7 @@
 import CoreGraphics
 import simd
 
-/// Mirrors `Uniforms` in the shader source (40 bytes: crop vectors start at offset 24, 8-byte aligned).
+/// Mirrors `Uniforms` in the shader source (48 bytes: crop vectors at offsets 24 and 32, then `compare` at 40 and `wipe` at 44).
 struct BayerUniforms {
 	var scale: SIMD2<Float>
 	var black: Float
@@ -10,6 +10,8 @@ struct BayerUniforms {
 	var cfa: UInt32
 	var cropOrigin: SIMD2<UInt32>
 	var cropSize: SIMD2<UInt32>
+	var compare: UInt32 = 0
+	var wipe: Float = 1
 
 	init(frame: RawFrame, mode: RenderMode, scale: SIMD2<Float> = .one) {
 		self.scale = scale

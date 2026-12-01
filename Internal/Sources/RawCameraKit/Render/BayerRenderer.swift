@@ -1,13 +1,28 @@
 import MetalKit
 
-/// Draws the latest Bayer frame into an `MTKView`, only when a new frame lands or the mode changes.
+/// Draws the latest Bayer frame into an `MTKView`, only when a new frame lands or a setting changes.
+/// In compare mode it also redraws on every processed video frame, re-sampling the latest raw texture.
 @MainActor final class BayerRenderer: NSObject, MTKViewDelegate {
 	let pipeline: BayerPipeline
 	private(set) var current: RawTexture?
+	private var processed: VideoTexture?
 	private weak var view: MTKView?
 
 	var mode = RenderMode.mono {
 		didSet { if mode != oldValue { redraw() } }
+	}
+
+	var isComparing = false {
+		didSet {
+			guard isComparing != oldValue else { return }
+			if !isComparing { processed = nil }
+			redraw()
+		}
+	}
+
+	/// View-space wipe position, 0...1 left to right.
+	var wipe = WipeGeometry.defaultPosition {
+		didSet { if isComparing, wipe != oldValue { redraw() } }
 	}
 
 	init(pipeline: BayerPipeline) {
@@ -30,6 +45,12 @@ import MetalKit
 		redraw()
 	}
 
+	func showProcessed(_ frame: VideoFrame) throws {
+		guard isComparing else { return }
+		processed = try pipeline.texture(for: frame)
+		redraw()
+	}
+
 	func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) {
 		redraw()
 	}
@@ -48,7 +69,8 @@ import MetalKit
 			  let encoder = buffer.makeRenderCommandEncoder(descriptor: pass) else { return }
 		if let current {
 			let scale = BayerUniforms.aspectFitScale(frame: current.frame, drawable: view.drawableSize)
-			pipeline.encode(current, mode: mode, scale: scale, into: encoder)
+			let imageWipe = WipeGeometry.imagePosition(viewPosition: wipe, scaleX: Double(scale.x))
+			pipeline.encode(current, processed: isComparing ? processed : nil, wipe: Float(imageWipe), mode: mode, scale: scale, into: encoder)
 		}
 		encoder.endEncoding()
 		buffer.present(drawable)

@@ -15,7 +15,7 @@ import Suite
 	public internal(set) var isSaving = false
 
 	@ObservationIgnored let renderer: BayerRenderer?
-	@ObservationIgnored private let engine = CaptureEngine()
+	@ObservationIgnored let engine = CaptureEngine()
 	@ObservationIgnored private var meter = FrameRateMeter()
 	@ObservationIgnored private var frameCount = 0
 
@@ -33,6 +33,9 @@ import Suite
 	/// Runs the capture loop until the calling task is cancelled (view disappears or app backgrounds).
 	public func run() async {
 		guard renderer != nil, await prepare(), !Task.isCancelled else { return }
+		let videoFrames = engine.video.makeStream()
+		let videoTask = Task { await receiveVideo(videoFrames) }
+		defer { videoTask.cancel() }
 		await engine.start()
 		state = .running
 		AppLogger.info("RawCamera: capture loop started")

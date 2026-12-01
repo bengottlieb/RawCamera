@@ -37,15 +37,36 @@ import Metal
 		return RawTexture(frame: frame, cvTexture: cvTexture, texture: texture)
 	}
 
+	/// Wraps a processed BGRA video frame as a `bgra8Unorm` texture through the same cache.
+	func texture(for frame: VideoFrame) throws -> VideoTexture {
+		let buffer = frame.pixelBuffer
+		var cvTexture: CVMetalTexture?
+		let status = CVMetalTextureCacheCreateTextureFromImage(nil, textureCache, buffer, nil, .bgra8Unorm, CVPixelBufferGetWidth(buffer), CVPixelBufferGetHeight(buffer), 0, &cvTexture)
+		guard status == kCVReturnSuccess, let cvTexture, let texture = CVMetalTextureGetTexture(cvTexture) else { throw RenderError.textureWrap(status) }
+		return VideoTexture(cvTexture: cvTexture, texture: texture)
+	}
+
 	/// Draws the full-screen quad for `raw` into an encoder whose render pass targets `outputPixelFormat`.
-	func encode(_ raw: RawTexture, mode: RenderMode, scale: SIMD2<Float>, into encoder: any MTLRenderCommandEncoder) {
+	/// With `processed`, the part right of `wipe` (image-space x) shows the processed feed instead.
+	func encode(_ raw: RawTexture, processed: VideoTexture? = nil, wipe: Float = 1, mode: RenderMode, scale: SIMD2<Float>, into encoder: any MTLRenderCommandEncoder) {
 		var uniforms = BayerUniforms(frame: raw.frame, mode: mode, scale: scale)
+		if let processed {
+			uniforms.compare = 1
+			uniforms.wipe = wipe
+			encoder.setFragmentTexture(processed.texture, index: 1)
+		}
 		encoder.setRenderPipelineState(state)
 		encoder.setVertexBytes(&uniforms, length: MemoryLayout<BayerUniforms>.stride, index: 0)
 		encoder.setFragmentBytes(&uniforms, length: MemoryLayout<BayerUniforms>.stride, index: 0)
 		encoder.setFragmentTexture(raw.texture, index: 0)
 		encoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4)
 	}
+}
+
+/// A processed video frame's Metal view; holding it keeps the CoreVideo texture alive.
+struct VideoTexture {
+	let cvTexture: CVMetalTexture
+	let texture: any MTLTexture
 }
 
 /// A frame together with its Metal view; holding it keeps the CoreVideo texture (and buffer) alive.
@@ -62,7 +83,7 @@ enum RenderError: LocalizedError {
 		switch self {
 		case .noMetal: "Metal is not available on this device."
 		case .noTextureCache: "Could not create a Metal texture cache."
-		case .textureWrap(let status): "Could not wrap the Bayer buffer as a Metal texture (CVReturn \(status))."
+		case .textureWrap(let status): "Could not wrap a camera buffer as a Metal texture (CVReturn \(status))."
 		case .noTarget: "Could not create the offscreen render target."
 		}
 	}
