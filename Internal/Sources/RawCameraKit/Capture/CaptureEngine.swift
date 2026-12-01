@@ -1,0 +1,57 @@
+import AVFoundation
+
+/// Owns the capture session and fires RAW stills. Isolated to its own actor so session work stays off the main actor.
+actor CaptureEngine {
+	let session = AVCaptureSession()
+	let output = AVCapturePhotoOutput()
+	private(set) var format: BayerFormat?
+	private var activeRuns = 0
+	private var inFlight: [Int64: PhotoCaptureDelegate] = [:]
+	private var hasLoggedPhoto = false
+
+	/// Builds the session once and returns the Bayer format it will capture in.
+	func configure() throws -> BayerFormat {
+		if let format { return format }
+		guard let device = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back) else { throw CaptureError.noCamera }
+		let input = try AVCaptureDeviceInput(device: device)
+
+		session.beginConfiguration()
+		session.sessionPreset = .photo
+		if session.canAddInput(input) { session.addInput(input) }
+		if session.canAddOutput(output) { session.addOutput(output) }
+		session.commitConfiguration()
+
+		let chosen = try selectBayerFormat(device: device)
+		format = chosen
+		return chosen
+	}
+
+	/// Reference counted so overlapping start/stop from quick foreground/background flips never stop a live loop.
+	func start() {
+		activeRuns += 1
+		if !session.isRunning { session.startRunning() }
+	}
+
+	func stop() {
+		activeRuns = max(0, activeRuns - 1)
+		if activeRuns == 0, session.isRunning { session.stopRunning() }
+	}
+
+	/// Captures one Bayer RAW still and returns its buffer once the photo output delivers it.
+	func capture() async throws -> RawFrame {
+		guard let format, session.isRunning, output.connection(with: .video)?.isActive == true else { throw CaptureError.notRunning }
+		let settings = makeRawSettings(for: format)
+		settings.photoQualityPrioritization = .speed
+		settings.flashMode = .off
+		let logsMetadata = !hasLoggedPhoto
+		hasLoggedPhoto = true
+		let id = settings.uniqueID
+		defer { inFlight[id] = nil }
+
+		return try await withCheckedThrowingContinuation { continuation in
+			let delegate = PhotoCaptureDelegate(format: format, logsMetadata: logsMetadata, continuation: continuation)
+			inFlight[id] = delegate
+			output.capturePhoto(with: settings, delegate: delegate)
+		}
+	}
+}
