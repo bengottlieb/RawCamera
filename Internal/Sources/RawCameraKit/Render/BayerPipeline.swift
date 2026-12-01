@@ -1,0 +1,69 @@
+import Foundation
+import CoreVideo
+import Metal
+
+/// Metal state shared by the on-screen view and the offscreen JPEG export.
+@MainActor final class BayerPipeline {
+	static let outputPixelFormat = MTLPixelFormat.bgra8Unorm
+
+	let device: any MTLDevice
+	let queue: any MTLCommandQueue
+	private let state: any MTLRenderPipelineState
+	private let textureCache: CVMetalTextureCache
+
+	init() throws {
+		guard let device = MTLCreateSystemDefaultDevice(), let queue = device.makeCommandQueue() else { throw RenderError.noMetal }
+		let library = try device.makeLibrary(source: BayerShaderSource.source, options: nil)
+		let descriptor = MTLRenderPipelineDescriptor()
+		descriptor.vertexFunction = library.makeFunction(name: BayerShaderSource.vertexFunction)
+		descriptor.fragmentFunction = library.makeFunction(name: BayerShaderSource.fragmentFunction)
+		descriptor.colorAttachments[0].pixelFormat = Self.outputPixelFormat
+
+		var cache: CVMetalTextureCache?
+		guard CVMetalTextureCacheCreate(nil, nil, device, nil, &cache) == kCVReturnSuccess, let cache else { throw RenderError.noTextureCache }
+
+		self.device = device
+		self.queue = queue
+		self.state = try device.makeRenderPipelineState(descriptor: descriptor)
+		self.textureCache = cache
+	}
+
+	/// Wraps the Bayer buffer's IOSurface as an `r16Uint` texture, with no CPU copy.
+	/// Keep the returned `RawTexture` alive until the GPU has finished reading it.
+	func texture(for frame: RawFrame) throws -> RawTexture {
+		var cvTexture: CVMetalTexture?
+		let status = CVMetalTextureCacheCreateTextureFromImage(nil, textureCache, frame.pixelBuffer, nil, .r16Uint, frame.width, frame.height, 0, &cvTexture)
+		guard status == kCVReturnSuccess, let cvTexture, let texture = CVMetalTextureGetTexture(cvTexture) else { throw RenderError.textureWrap(status) }
+		return RawTexture(frame: frame, cvTexture: cvTexture, texture: texture)
+	}
+
+	/// Draws the full-screen quad for `raw` into an encoder whose render pass targets `outputPixelFormat`.
+	func encode(_ raw: RawTexture, mode: RenderMode, scale: SIMD2<Float>, into encoder: any MTLRenderCommandEncoder) {
+		var uniforms = BayerUniforms(frame: raw.frame, mode: mode, scale: scale)
+		encoder.setRenderPipelineState(state)
+		encoder.setVertexBytes(&uniforms, length: MemoryLayout<BayerUniforms>.stride, index: 0)
+		encoder.setFragmentBytes(&uniforms, length: MemoryLayout<BayerUniforms>.stride, index: 0)
+		encoder.setFragmentTexture(raw.texture, index: 0)
+		encoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4)
+	}
+}
+
+/// A frame together with its Metal view; holding it keeps the CoreVideo texture (and buffer) alive.
+struct RawTexture {
+	let frame: RawFrame
+	let cvTexture: CVMetalTexture
+	let texture: any MTLTexture
+}
+
+enum RenderError: LocalizedError {
+	case noMetal, noTextureCache, textureWrap(CVReturn), noTarget
+
+	var errorDescription: String? {
+		switch self {
+		case .noMetal: "Metal is not available on this device."
+		case .noTextureCache: "Could not create a Metal texture cache."
+		case .textureWrap(let status): "Could not wrap the Bayer buffer as a Metal texture (CVReturn \(status))."
+		case .noTarget: "Could not create the offscreen render target."
+		}
+	}
+}
