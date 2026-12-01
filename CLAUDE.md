@@ -24,7 +24,13 @@ xcrun devicectl device install app --device 00008150-000951113447801C build/Buil
 xcrun devicectl device process launch --device 00008150-000951113447801C com.standalone.RawCamera
 ```
 
-Run long builds in the background; never sleep-poll. Use the `device-interaction` skill for screenshots and taps on the device (the first launch shows camera and Photos permission prompts that must be accepted).
+If the device is offline (`xcodebuild` reports "Unable to find a destination matching … id:…"), compile-check with `-destination 'generic/platform=iOS'` instead; it builds and signs but cannot be installed. The iPhone Duo was registered with the team via `-allowProvisioningUpdates` (approved by Ben for that device) and builds, installs and runs with the same commands and its UDID. `devicectl … process launch` fails with "Locked" while the phone is locked; it must be unlocked (and permission prompts accepted by hand) before anything shows. Screenshots: `xcrun devicectl device capture screenshot --device <udid> --destination <path>.png`. On the iPhone Duo this captures the small outer display by default, which is black when the phone is unfolded; pass `--display-unique-id` of the display marked `(active)` in `xcrun devicectl device info displays --device <udid>` (the inner display was `123-456-789`).
+
+Diagnostics go through Suite's `AppLogger` (os.Logger, subsystem `com.standalone.RawCamera`), prefixed `RawCamera:`: available RAW formats at session setup, the first photo's metadata keys / `{DNG}` dictionary / buffer attachments, a frame line every 10 frames (size, fps, black/white levels and their source), and each Photos save with its asset identifier. To see them: `xcrun devicectl device process launch --console --environment-variables '{"OS_ACTIVITY_DT_MODE":"1"}' --device <udid> com.standalone.RawCamera`, or `log stream --device` filtered on `RawCamera:`. Capture and save failures are also recorded with Chronicle.
+
+Tests: `swift test --package-path Internal` runs on the Mac host. The package declares macOS only for this; the few RAW APIs AVFoundation marks unavailable on macOS (`availableRawPhotoPixelFormatTypes`, `isBayerRAWPixelFormat`, `AVCapturePhotoSettings(rawPixelFormatType:)`, `AVCapturePhoto.metadata`) and the `UIViewRepresentable` are behind `#if os(iOS)`. Keep new iOS-only API calls fenced the same way so the host tests keep building.
+
+Run long builds in the background; never sleep-poll. Screenshots of the physical device: `xcrun devicectl device capture screenshot --device <udid> --destination <out.png>`. The first launch shows camera and Photos permission prompts that must be accepted on the phone; there is no tap tool for physical devices here, so ask Ben to tap them.
 
 ## Conventions
 
@@ -32,5 +38,20 @@ Run long builds in the background; never sleep-poll. Use the `device-interaction
 - `@Observable`, never `ObservableObject`.
 - SwiftUI only; no UIKit views except what AVFoundation and Metal require. Subviews are types, not computed properties. Full-screen views are `*Screen`, subviews `*View`.
 - Keep files near 100 lines; split by functionality.
-- Ben's frameworks first: Achtung for toasts and alerts, SharedSettings for any persisted preference, Suite for utilities.
+- Ben's frameworks first (github.com/ios-tooling): Suite for utilities, SharedSettings for any persisted preference (never UserDefaults), Achtung for toasts and alerts, Chronicle for logging and error reporting. No Convey, JohnnyCache or CrossPlatformKit unless a need appears.
 - Tests use Swift Testing.
+
+## RAW capture notes
+
+- Bayer formats handled: the four 14-bit `kCVPixelFormatType_14Bayer_*` constants (`rgg4`, `grb4`, `gbr4`, `bgg4`); CFA layout comes from the constant (`BayerFormat`). `CaptureEngine+Format` tries the `.photo` preset first, then walks the device's formats largest-first until `availableRawPhotoPixelFormatTypes` contains one.
+- Black/white levels: read from `AVCapturePhoto.metadata["{DNG}"]` `BlackLevel` / `WhiteLevel` when present, else black 0 / white 16383. The per-frame log line (every 10 frames) says which source was used.
+- Shaders live in a Swift string (`BayerShaderSource`) compiled with `makeLibrary(source:)`, not a `.metal` resource.
+- Observed on the iPhone Duo (iPhone19,4, iOS 27.3), rear wide camera, first run 2026-11-30:
+  - `.photo` preset offers exactly one RAW format, `bgg4` (14-bit BGGR), and it is Bayer; no device-format walk needed.
+  - Buffer: 4224×3024 `bgg4`, bytesPerRow 8448, IOSurface-backed (the `r16Uint` `CVMetalTextureCache` wrap works, no copy).
+  - `AVCapturePhoto.metadata` keys: DPIHeight, DPIWidth, Orientation, `{DNG}`, `{Exif}`, `{MakerApple}`, `{TIFF}`. `{DNG}` has `BlackLevel = 2112`, `WhiteLevel = 16383`, plus ActiveArea (0,0,3024,4032), DefaultCropSize 4032×3024, AsShotNeutral, ColorMatrix1/2, BaselineExposure, NoiseProfile, FixVignetteRadial, UniqueCameraModel "iPhone19,4 back camera". Levels therefore come from metadata.
+  - The buffer is 192 columns wider than ActiveArea (4224 vs 4032). `ActiveArea` (DNG order top, left, bottom, right) is parsed into `RawFrame.activeArea` and applied in the shader (crop origin/size uniforms; CFA parity uses the absolute buffer coordinate), in the aspect fit and in the export size. Confirmed on device 2026-12-01: frame lines read `active=4032x3024@0,0` and the on-screen letterbox is 88 px per side on the 2007×2853 inner display, exactly the 0.75 cropped aspect (uncropped would be ~25 px). The JPEG should be 3024×4032; the save path logs `RawCamera: encoded JPEG WxH` but no save has been made with this build yet.
+  - Pixel buffer attachments: only `CVImageBufferChromaLocationTopField`.
+  - Rate depends on light (exposure time): 11–15 captures per second in normal light (frames 1→100 in 9.0 s on 2026-11-30; a steady 15 fps on 2026-12-01), dropping to about 1.6–2 fps in a dark room. The first meter averaged 1/interval and over-reported ~30 fps because delivery is bursty; it now smooths the interval and matches log timestamps.
+  - A few consecutive `capture failed` errors appeared while the Photos add-only prompt was up; capture resumed on its own.
+
