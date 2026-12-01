@@ -1,0 +1,373 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		1BEF27223EC71286F7801159 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D794A895E7F9BD88C9741474 /* Assets.xcassets */; };
+		2EA9DC33BFD69C328176DA76 /* RawCameraApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40A477CA6432B3735283CB8D /* RawCameraApp.swift */; };
+		FF42FBF3F6096DF07C98CF0E /* RawCameraKit in Frameworks */ = {isa = PBXBuildFile; productRef = 917662665432F53881EEDFD1 /* RawCameraKit */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		40A477CA6432B3735283CB8D /* RawCameraApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RawCameraApp.swift; sourceTree = "<group>"; };
+		5FA306D586C1547180F75D00 /* RawCamera.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = RawCamera.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		D794A895E7F9BD88C9741474 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		EAF9E69BF83434FDA771209E /* Internal */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Internal; path = Internal; sourceTree = SOURCE_ROOT; };
+		"TEMP_98B37840-6F5A-4A9D-804C-3AEC4C9F6939" /* Version.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Version.xcconfig; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		CC371C1573E896705170EC3B /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FF42FBF3F6096DF07C98CF0E /* RawCameraKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		37A3B22F5BA4A4901E1912E5 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				D794A895E7F9BD88C9741474 /* Assets.xcassets */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		712F4552F7188CED630A0BE2 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				5FA306D586C1547180F75D00 /* RawCamera.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		CEDEB01F556BCFE9FD54D5E2 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				EAF9E69BF83434FDA771209E /* Internal */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
+		EAB17A3A0597A95098176840 /* RawCamera */ = {
+			isa = PBXGroup;
+			children = (
+				40A477CA6432B3735283CB8D /* RawCameraApp.swift */,
+				37A3B22F5BA4A4901E1912E5 /* Resources */,
+			);
+			path = RawCamera;
+			sourceTree = "<group>";
+		};
+		F783C3513680633D67EFC479 = {
+			isa = PBXGroup;
+			children = (
+				CEDEB01F556BCFE9FD54D5E2 /* Packages */,
+				EAB17A3A0597A95098176840 /* RawCamera */,
+				712F4552F7188CED630A0BE2 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		"TEMP_8764564D-0D69-4ED7-94DF-44216347A463" /* RawCamera */ = {
+			isa = PBXGroup;
+			children = (
+				"TEMP_98B37840-6F5A-4A9D-804C-3AEC4C9F6939" /* Version.xcconfig */,
+			);
+			path = RawCamera;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		26A5B15115BF25A02AF8EC50 /* RawCamera */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AF226A3BC3CC7B75C3EAC918 /* Build configuration list for PBXNativeTarget "RawCamera" */;
+			buildPhases = (
+				EE3B89B0ECC7D9370ADA7E85 /* Sources */,
+				B80E2948B8F815400D7F3253 /* Resources */,
+				CC371C1573E896705170EC3B /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = RawCamera;
+			packageProductDependencies = (
+				917662665432F53881EEDFD1 /* RawCameraKit */,
+			);
+			productName = RawCamera;
+			productReference = 5FA306D586C1547180F75D00 /* RawCamera.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		58A8178CEB07516E2FCCBE07 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					26A5B15115BF25A02AF8EC50 = {
+						DevelopmentTeam = YY6CWUX533;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 4D4286E243DA85AB0B2BF6EB /* Build configuration list for PBXProject "RawCamera" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = F783C3513680633D67EFC479;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				636EA01F91D7B4FC67B48DA0 /* XCLocalSwiftPackageReference "Internal" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 712F4552F7188CED630A0BE2 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				26A5B15115BF25A02AF8EC50 /* RawCamera */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		B80E2948B8F815400D7F3253 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1BEF27223EC71286F7801159 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		EE3B89B0ECC7D9370ADA7E85 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2EA9DC33BFD69C328176DA76 /* RawCameraApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		413BB46A84C418C6F4D074FA /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = YY6CWUX533;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = RawCamera/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.standalone.RawCamera;
+				PRODUCT_NAME = RawCamera;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		60ECB970740B5E741CB3BCB2 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = "TEMP_98B37840-6F5A-4A9D-804C-3AEC4C9F6939" /* Version.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = YY6CWUX533;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		85719120EF72F2C6A92E8585 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = "TEMP_98B37840-6F5A-4A9D-804C-3AEC4C9F6939" /* Version.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = YY6CWUX533;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		86C1BF645033E7F2A6E63A0F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = YY6CWUX533;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = RawCamera/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.standalone.RawCamera;
+				PRODUCT_NAME = RawCamera;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		4D4286E243DA85AB0B2BF6EB /* Build configuration list for PBXProject "RawCamera" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				60ECB970740B5E741CB3BCB2 /* Debug */,
+				85719120EF72F2C6A92E8585 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		AF226A3BC3CC7B75C3EAC918 /* Build configuration list for PBXNativeTarget "RawCamera" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				413BB46A84C418C6F4D074FA /* Debug */,
+				86C1BF645033E7F2A6E63A0F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		636EA01F91D7B4FC67B48DA0 /* XCLocalSwiftPackageReference "Internal" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Internal;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		917662665432F53881EEDFD1 /* RawCameraKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = RawCameraKit;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 58A8178CEB07516E2FCCBE07 /* Project object */;
+}

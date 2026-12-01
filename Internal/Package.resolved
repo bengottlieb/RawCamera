@@ -1,0 +1,69 @@
+{
+  "originHash" : "f4788902da55fa46aaaa011a77b03e56341bbe2cd93dbbc2123afc9a6dfff17a",
+  "pins" : [
+    {
+      "identity" : "achtung",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/ios-tooling/Achtung",
+      "state" : {
+        "revision" : "21301144516ef54453d758ae666b9d6e5632d7c7",
+        "version" : "0.6.1"
+      }
+    },
+    {
+      "identity" : "chronicle",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/ios-tooling/Chronicle",
+      "state" : {
+        "revision" : "75946dba77fd8f6d9c836207b604676d950d8e86",
+        "version" : "0.0.36"
+      }
+    },
+    {
+      "identity" : "cloudseeding",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/ios-tooling/CloudSeeding",
+      "state" : {
+        "revision" : "a5efb7bd18f8737390163f48f7d9a35b0f619c19",
+        "version" : "0.2.4"
+      }
+    },
+    {
+      "identity" : "sharedsettings",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/ios-tooling/SharedSettings",
+      "state" : {
+        "revision" : "fcbc9b4ea46d603f92d0e02c6e185eec72be109b",
+        "version" : "1.1.9"
+      }
+    },
+    {
+      "identity" : "suite",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/ios-tooling/Suite",
+      "state" : {
+        "revision" : "53dd5979cde287e2c9d062d33e7e7844b086d7df",
+        "version" : "1.4.24"
+      }
+    },
+    {
+      "identity" : "swift-syntax",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/swiftlang/swift-syntax",
+      "state" : {
+        "revision" : "79e4b74a295b6eb74a8b585e3a39d29e70c1dbd1",
+        "version" : "603.0.2"
+      }
+    },
+    {
+      "identity" : "tagalong",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/ios-tooling/TagAlong",
+      "state" : {
+        "revision" : "695ae32ef05d2f425b997b012b1d023ec435319f",
+        "version" : "0.0.8"
+      }
+    }
+  ],
+  "version" : 3
+}
