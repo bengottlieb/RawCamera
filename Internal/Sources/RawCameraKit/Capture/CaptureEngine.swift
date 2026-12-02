@@ -11,6 +11,10 @@ actor CaptureEngine {
 	private var activeRuns = 0
 	private var inFlight: [Int64: PhotoCaptureDelegate] = [:]
 	private var hasLoggedPhoto = false
+	/// Interruption state; see `CaptureEngine+Interruption`.
+	var interruption: String?
+	var interruptionWaiters: [UUID: CheckedContinuation<Void, Never>] = [:]
+	var interruptionObservers: [any NSObjectProtocol] = []
 
 	/// Builds the session once and returns the Bayer format it will capture in.
 	func configure() throws -> BayerFormat {
@@ -24,6 +28,7 @@ actor CaptureEngine {
 		if session.canAddOutput(output) { session.addOutput(output) }
 		addVideoOutput()
 		session.commitConfiguration()
+		observeInterruptions()
 
 		// RAW support must survive adding the video output; the format log below shows what is still offered.
 
@@ -40,7 +45,9 @@ actor CaptureEngine {
 
 	func stop() {
 		activeRuns = max(0, activeRuns - 1)
-		if activeRuns == 0, session.isRunning { session.stopRunning() }
+		guard activeRuns == 0 else { return }
+		if session.isRunning { session.stopRunning() }
+		endInterruption()
 	}
 
 	/// Captures one Bayer RAW still and returns its buffer once the photo output delivers it.
