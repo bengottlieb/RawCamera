@@ -9,9 +9,15 @@ extension CameraModel {
 		AppLogger.info("RawCamera: compare \(isComparing ? "on" : "off", privacy: .public)")
 	}
 
-	/// The compare wipe position in view space, 0...1 left to right.
+	/// The compare wipe position in view space, 0...1 along the divider's axis.
 	public func setWipe(_ position: Double) {
 		renderer?.wipe = position
+	}
+
+	/// Which way the compare divider runs: vertical (raw left) or horizontal (raw above).
+	public func setWipeAxis(_ axis: WipeAxis) {
+		renderer?.wipeAxis = axis
+		AppLogger.info("RawCamera: compare divider \(axis.rawValue, privacy: .public)")
 	}
 
 	/// Hands processed frames to the renderer until the stream ends or the run is cancelled.

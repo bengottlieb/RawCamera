@@ -24,9 +24,13 @@ import MetalKit
 		}
 	}
 
-	/// View-space wipe position, 0...1 left to right.
+	/// View-space wipe position along `wipeAxis`, 0...1 left to right or top to bottom.
 	var wipe = WipeGeometry.defaultPosition {
 		didSet { if isComparing, wipe != oldValue { redraw() } }
+	}
+
+	var wipeAxis = WipeAxis.vertical {
+		didSet { if isComparing, wipeAxis != oldValue { redraw() } }
 	}
 
 	init(pipeline: BayerPipeline) {
@@ -72,9 +76,10 @@ import MetalKit
 			  let buffer = pipeline.queue.makeCommandBuffer(),
 			  let encoder = buffer.makeRenderCommandEncoder(descriptor: pass) else { return }
 		if let current {
-			let scale = BayerUniforms.aspectFitScale(frame: current.frame, drawable: view.drawableSize)
-			let imageWipe = WipeGeometry.imagePosition(viewPosition: wipe, scaleX: Double(scale.x))
-			pipeline.encode(current, processed: isComparing ? processed : nil, wipe: Float(imageWipe), mode: mode, stage: stage, scale: scale, into: encoder)
+			let scale = BayerUniforms.aspectFillScale(area: current.frame.activeArea, drawable: view.drawableSize)
+			let axisScale = wipeAxis == .vertical ? scale.x : scale.y
+			let imageWipe = WipeGeometry.imagePosition(viewPosition: wipe, scale: Double(axisScale))
+			pipeline.encode(current, processed: isComparing ? processed : nil, wipe: Float(imageWipe), axis: wipeAxis, mode: mode, stage: stage, scale: scale, into: encoder)
 		}
 		encoder.endEncoding()
 		buffer.present(drawable)

@@ -14,6 +14,7 @@ struct BayerUniforms {
 	var cropSize: SIMD2<UInt32>
 	var compare: UInt32 = 0
 	var wipe: Float = 1
+	var wipeAxis: UInt32 = 0
 	var stage: UInt32
 	var exposure: Float = 1
 	var vignetteCenter: SIMD2<Float> = .zero
@@ -49,12 +50,12 @@ struct BayerUniforms {
 		vignetteK4 = k[4]
 	}
 
-	/// Clip-space scale that aspect-fits the rotated (portrait) sensor image into a drawable.
-	static func aspectFitScale(frame: RawFrame, drawable: CGSize) -> SIMD2<Float> {
+	/// Clip-space scale that aspect-fills a drawable with the rotated (portrait) sensor image, centred;
+	/// the axis that overflows is scaled past 1 and clipped.
+	static func aspectFillScale(area: ActiveArea, drawable: CGSize) -> SIMD2<Float> {
 		guard drawable.width > 0, drawable.height > 0 else { return .one }
-		let area = frame.activeArea
 		let imageAspect = Float(area.height) / Float(area.width)	// rotated: sensor height becomes width
 		let viewAspect = Float(drawable.width / drawable.height)
-		return imageAspect > viewAspect ? SIMD2(1, viewAspect / imageAspect) : SIMD2(imageAspect / viewAspect, 1)
+		return imageAspect > viewAspect ? SIMD2(imageAspect / viewAspect, 1) : SIMD2(1, viewAspect / imageAspect)
 	}
 }

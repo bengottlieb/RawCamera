@@ -27,10 +27,12 @@ import Metal
 		frame = RawFrame(pixelBuffer: buffer, format: format, levels: RawLevels(black: 0, white: 1000, source: .metadata), activeArea: area, color: color)
 	}
 
-	/// Renders at `stage` and returns the BGRA output pixel at (x, y) as 0…1 RGB.
-	func render(stage: ProcessingStage, mode: RenderMode = .mono, x: Int, y: Int) async throws -> SIMD3<Float> {
+	/// Renders at `stage` and returns the BGRA output pixel at (x, y) as 0…1 RGB. With `compare`, a solid
+	/// blue processed frame is shown past the image-space wipe along its axis.
+	func render(stage: ProcessingStage, mode: RenderMode = .mono, scale: SIMD2<Float> = .one, compare: (wipe: Float, axis: WipeAxis)? = nil, x: Int, y: Int) async throws -> SIMD3<Float> {
 		let pipeline = try BayerPipeline()
 		let raw = try pipeline.texture(for: frame)
+		let processed = try compare.map { _ in try pipeline.texture(for: VideoFrame(pixelBuffer: Self.solidBlue())) }
 		let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: BayerPipeline.outputPixelFormat, width: Self.size, height: Self.size, mipmapped: false)
 		descriptor.usage = [.renderTarget]
 		descriptor.storageMode = .shared
@@ -40,16 +42,32 @@ import Metal
 		pass.colorAttachments[0].loadAction = .clear
 		pass.colorAttachments[0].storeAction = .store
 		guard let encoder = buffer.makeRenderCommandEncoder(descriptor: pass) else { throw SyntheticError.render }
-		pipeline.encode(raw, mode: mode, stage: stage, scale: .one, into: encoder)
+		pipeline.encode(raw, processed: processed, wipe: compare?.wipe ?? 1, axis: compare?.axis ?? .vertical, mode: mode, stage: stage, scale: scale, into: encoder)
 		encoder.endEncoding()
 		await withCheckedContinuation { continuation in
 			buffer.addCompletedHandler { _ in continuation.resume() }
 			buffer.commit()
 		}
-		withExtendedLifetime(raw) {}
+		withExtendedLifetime((raw, processed)) {}
 		var bgra = [UInt8](repeating: 0, count: 4)
 		target.getBytes(&bgra, bytesPerRow: 4 * Self.size, from: MTLRegionMake2D(x, y, 1, 1), mipmapLevel: 0)
 		return SIMD3(Float(bgra[2]), Float(bgra[1]), Float(bgra[0])) / 255
+	}
+
+	/// A `size`×`size` BGRA buffer of pure blue, standing in for the ISP-processed feed.
+	private static func solidBlue() throws -> CVPixelBuffer {
+		var buffer: CVPixelBuffer?
+		let attributes: [String: Any] = [kCVPixelBufferIOSurfacePropertiesKey as String: [:], kCVPixelBufferMetalCompatibilityKey as String: true]
+		let status = CVPixelBufferCreate(nil, size, size, kCVPixelFormatType_32BGRA, attributes as CFDictionary, &buffer)
+		guard status == kCVReturnSuccess, let buffer else { throw SyntheticError.bufferCreation(status) }
+		CVPixelBufferLockBaseAddress(buffer, [])
+		let base = CVPixelBufferGetBaseAddress(buffer)!
+		for y in 0..<size {
+			let row = (base + y * CVPixelBufferGetBytesPerRow(buffer)).assumingMemoryBound(to: UInt32.self)
+			for x in 0..<size { row[x] = 0xFF0000FF }	// little-endian bytes B, G, R, A = FF, 00, 00, FF
+		}
+		CVPixelBufferUnlockBaseAddress(buffer, [])
+		return buffer
 	}
 
 	enum SyntheticError: Error {

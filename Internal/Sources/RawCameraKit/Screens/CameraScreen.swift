@@ -7,6 +7,7 @@ public struct CameraScreen: View {
 	@Setting(RenderModeKey.self) private var mode
 	@Setting(CompareKey.self) private var isComparing
 	@Setting(ProcessingStageKey.self) private var stage
+	@Setting(WipeAxisKey.self) private var wipeAxis
 	@State private var wipe = WipeGeometry.defaultPosition
 	@Environment(\.scenePhase) private var scenePhase
 
@@ -15,7 +16,7 @@ public struct CameraScreen: View {
 	public var body: some View {
 		ZStack {
 			Color.black.ignoresSafeArea()
-			CameraContentView(camera: camera, mode: mode, isComparing: isComparing, wipe: $wipe)
+			CameraContentView(camera: camera, mode: mode, isComparing: isComparing, wipe: $wipe, axis: $wipeAxis)
 			VStack {
 				CameraStatsView(framesPerSecond: camera.framesPerSecond, formatName: camera.formatName)
 				Spacer()
@@ -29,6 +30,7 @@ public struct CameraScreen: View {
 		.onChange(of: isComparing, initial: true) { camera.setComparing(isComparing) }
 		.onChange(of: stage, initial: true) { camera.setStage(stage) }
 		.onChange(of: wipe, initial: true) { camera.setWipe(wipe) }
+		.onChange(of: wipeAxis, initial: true) { camera.setWipeAxis(wipeAxis) }
 		// Restarts whenever the app returns from the background; cancellation stops the loop.
 		.task(id: scenePhase == .background) {
 			guard scenePhase != .background else { return }
@@ -43,6 +45,7 @@ struct CameraContentView: View {
 	let mode: RenderMode
 	let isComparing: Bool
 	@Binding var wipe: Double
+	@Binding var axis: WipeAxis
 
 	var body: some View {
 		switch camera.state {
@@ -53,7 +56,7 @@ struct CameraContentView: View {
 				}
 			#endif
 			if isComparing {
-				CompareWipeView(wipe: $wipe)
+				CompareWipeView(wipe: $wipe, axis: $axis)
 			}
 		case .starting:
 			CameraMessageView(text: "Starting camera…")

@@ -56,7 +56,7 @@ extension BayerShaderSource {
 	                              texture2d<ushort, access::read> raw [[texture(0)]],
 	                              texture2d<float> processed [[texture(1)]],
 	                              constant Uniforms &u [[buffer(0)]]) {
-		if (u.compare != 0 && in.outputX > u.wipe) {
+		if (u.compare != 0 && (u.wipeAxis == 0 ? in.outputUV.x : in.outputUV.y) > u.wipe) {
 			// The processed frame spans the same field of view as the active area; it is already display-encoded.
 			constexpr sampler linear(filter::linear, address::clamp_to_edge);
 			return float4(processed.sample(linear, in.sensorUV).rgb, 1);

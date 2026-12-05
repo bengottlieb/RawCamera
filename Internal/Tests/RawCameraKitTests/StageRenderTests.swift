@@ -52,8 +52,30 @@ import Testing
 		let encoded = exposed.map { $0 <= 0.0031308 ? 12.92 * $0 : 1.055 * pow($0, 1 / 2.4) - 0.055 }
 		expectClose(try await render(.toneCurve, x: 2, y: 2), encoded)
 	}
+
+	/// The processed feed (solid blue) shows right of a vertical wipe and below a horizontal one; raw (grey, mono) elsewhere.
+	@Test func compareSplitsAlongTheChosenAxis() async throws {
+		let bayer = try SyntheticBayer(codes: SIMD3(200, 300, 50), color: Self.color)
+		let blue = SIMD3<Float>(0, 0, 1)
+		let vertical = (wipe: Float(0.5), axis: WipeAxis.vertical)
+		expectClose(try await bayer.render(stage: .sensor, compare: vertical, x: 6, y: 1), blue)
+		#expect(try await bayer.render(stage: .sensor, compare: vertical, x: 1, y: 6).isGrey)
+		let horizontal = (wipe: Float(0.5), axis: WipeAxis.horizontal)
+		expectClose(try await bayer.render(stage: .sensor, compare: horizontal, x: 1, y: 6), blue)
+		#expect(try await bayer.render(stage: .sensor, compare: horizontal, x: 6, y: 1).isGrey)
+	}
+
+	/// Under aspect fill the image is wider than the target; the boundary still lands where WipeGeometry puts the view-space wipe.
+	@Test func fillScaledWipeLandsOnTheViewPosition() async throws {
+		let bayer = try SyntheticBayer(codes: SIMD3(200, 300, 50), color: Self.color)
+		let image = Float(WipeGeometry.imagePosition(viewPosition: 0.25, scale: 2))	// view boundary at x = 2 of 8
+		let compare = (wipe: image, axis: WipeAxis.vertical)
+		#expect(try await bayer.render(stage: .sensor, scale: SIMD2(2, 1), compare: compare, x: 1, y: 4).isGrey)
+		expectClose(try await bayer.render(stage: .sensor, scale: SIMD2(2, 1), compare: compare, x: 2, y: 4), SIMD3(0, 0, 1))
+	}
 }
 
 private extension SIMD3<Float> {
 	func map(_ transform: (Float) -> Float) -> Self { Self(transform(x), transform(y), transform(z)) }
+	var isGrey: Bool { x == y && y == z && z < 0.5 }
 }

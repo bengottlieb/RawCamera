@@ -7,8 +7,8 @@ struct BayerUniformsLayoutTests {
 		let expected: [(String, PartialKeyPath<BayerUniforms>, Int)] = [
 			("scale", \.scale, 0), ("black", \.black, 8), ("white", \.white, 12), ("mode", \.mode, 16), ("cfa", \.cfa, 20),
 			("cropOrigin", \.cropOrigin, 24), ("cropSize", \.cropSize, 32), ("compare", \.compare, 40), ("wipe", \.wipe, 44),
-			("stage", \.stage, 48), ("exposure", \.exposure, 52), ("vignetteCenter", \.vignetteCenter, 56),
-			("vignetteScale", \.vignetteScale, 64), ("vignetteK4", \.vignetteK4, 68), ("vignetteK", \.vignetteK, 80),
+			("wipeAxis", \.wipeAxis, 48), ("stage", \.stage, 52), ("exposure", \.exposure, 56), ("vignetteCenter", \.vignetteCenter, 64),
+			("vignetteScale", \.vignetteScale, 72), ("vignetteK4", \.vignetteK4, 76), ("vignetteK", \.vignetteK, 80),
 			("whiteBalance", \.whiteBalance, 96), ("cameraToSRGB", \.cameraToSRGB, 112),
 		]
 		for (name, keyPath, offset) in expected {
