@@ -9,7 +9,7 @@ public enum RenderMode: String, Codable, Sendable, CaseIterable, Identifiable {
 	public var title: String {
 		switch self {
 		case .mono: "Mono"
-		case .cfa: "CFA tinted"
+		case .cfa: "CFA"
 		}
 	}
 }
