@@ -5,9 +5,9 @@ import Metal
 @MainActor struct FrameExporter {
 	let pipeline: BayerPipeline
 
-	func jpegData(for frame: RawFrame, mode: RenderMode) async throws -> Data {
+	func jpegData(for frame: RawFrame, mode: RenderMode, stage: ProcessingStage) async throws -> Data {
 		let raw = try pipeline.texture(for: frame)
-		let target = try await render(raw, mode: mode)
+		let target = try await render(raw, mode: mode, stage: stage)
 		let srgb = CGColorSpace(name: CGColorSpace.sRGB)!
 		// Core Image's origin is bottom-left, Metal's top-left: flip vertically.
 		guard let image = CIImage(mtlTexture: target, options: [.colorSpace: srgb])?.oriented(.downMirrored) else { throw ExportError.imageCreation }
@@ -15,7 +15,7 @@ import Metal
 	}
 
 	/// Output is portrait: the rotated active area fills the target exactly (3024×4032 on the Duo).
-	private func render(_ raw: RawTexture, mode: RenderMode) async throws -> any MTLTexture {
+	private func render(_ raw: RawTexture, mode: RenderMode, stage: ProcessingStage) async throws -> any MTLTexture {
 		let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: BayerPipeline.outputPixelFormat, width: raw.frame.activeArea.height, height: raw.frame.activeArea.width, mipmapped: false)
 		descriptor.usage = [.renderTarget, .shaderRead]
 		descriptor.storageMode = .private
@@ -25,7 +25,7 @@ import Metal
 		pass.colorAttachments[0].loadAction = .clear
 		pass.colorAttachments[0].storeAction = .store
 		guard let encoder = buffer.makeRenderCommandEncoder(descriptor: pass) else { throw RenderError.noTarget }
-		pipeline.encode(raw, mode: mode, scale: .one, into: encoder)
+		pipeline.encode(raw, mode: mode, stage: stage, scale: .one, into: encoder)
 		encoder.endEncoding()
 
 		await withCheckedContinuation { continuation in

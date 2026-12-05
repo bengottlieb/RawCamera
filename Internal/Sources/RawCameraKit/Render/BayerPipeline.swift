@@ -48,8 +48,8 @@ import Metal
 
 	/// Draws the full-screen quad for `raw` into an encoder whose render pass targets `outputPixelFormat`.
 	/// With `processed`, the part right of `wipe` (image-space x) shows the processed feed instead.
-	func encode(_ raw: RawTexture, processed: VideoTexture? = nil, wipe: Float = 1, mode: RenderMode, scale: SIMD2<Float>, into encoder: any MTLRenderCommandEncoder) {
-		var uniforms = BayerUniforms(frame: raw.frame, mode: mode, scale: scale)
+	func encode(_ raw: RawTexture, processed: VideoTexture? = nil, wipe: Float = 1, mode: RenderMode, stage: ProcessingStage, scale: SIMD2<Float>, into encoder: any MTLRenderCommandEncoder) {
+		var uniforms = BayerUniforms(frame: raw.frame, mode: mode, stage: stage, scale: scale)
 		if let processed {
 			uniforms.compare = 1
 			uniforms.wipe = wipe

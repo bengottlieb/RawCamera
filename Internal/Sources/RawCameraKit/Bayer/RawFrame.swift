@@ -9,6 +9,8 @@ public struct RawFrame: @unchecked Sendable {
 	public let levels: RawLevels
 	/// Image-bearing region; the buffer can be wider (the Duo's is 4224 wide, active 4032).
 	public let activeArea: ActiveArea
+	/// White balance, colour matrix, baseline exposure and lens shading from `{DNG}`.
+	public let color: ColorMetadata
 
 	public var width: Int { CVPixelBufferGetWidth(pixelBuffer) }
 	public var height: Int { CVPixelBufferGetHeight(pixelBuffer) }

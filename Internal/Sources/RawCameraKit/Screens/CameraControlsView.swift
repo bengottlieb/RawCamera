@@ -1,14 +1,17 @@
 import SwiftUI
 
-/// Bottom controls: render-mode picker and compare toggle above a circular shutter button.
+/// Bottom controls: processing-stage stepper, render-mode picker and compare toggle above a circular shutter button.
 struct CameraControlsView: View {
 	@Binding var mode: RenderMode
+	@Binding var stage: ProcessingStage
 	@Binding var isComparing: Bool
 	let isSaving: Bool
 	let onShutter: () -> Void
 
 	var body: some View {
 		VStack {
+			ProcessingStageView(stage: $stage)
+
 			HStack {
 				Picker("Render mode", selection: $mode) {
 					ForEach(RenderMode.allCases) { mode in
@@ -16,6 +19,7 @@ struct CameraControlsView: View {
 					}
 				}
 				.pickerStyle(.segmented)
+				.disabled(!stage.isMosaic)
 
 				Toggle("Compare", isOn: $isComparing)
 					.toggleStyle(.button)

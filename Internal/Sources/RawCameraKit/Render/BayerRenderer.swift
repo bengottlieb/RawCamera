@@ -12,6 +12,10 @@ import MetalKit
 		didSet { if mode != oldValue { redraw() } }
 	}
 
+	var stage = ProcessingStage.sensor {
+		didSet { if stage != oldValue { redraw() } }
+	}
+
 	var isComparing = false {
 		didSet {
 			guard isComparing != oldValue else { return }
@@ -70,7 +74,7 @@ import MetalKit
 		if let current {
 			let scale = BayerUniforms.aspectFitScale(frame: current.frame, drawable: view.drawableSize)
 			let imageWipe = WipeGeometry.imagePosition(viewPosition: wipe, scaleX: Double(scale.x))
-			pipeline.encode(current, processed: isComparing ? processed : nil, wipe: Float(imageWipe), mode: mode, scale: scale, into: encoder)
+			pipeline.encode(current, processed: isComparing ? processed : nil, wipe: Float(imageWipe), mode: mode, stage: stage, scale: scale, into: encoder)
 		}
 		encoder.endEncoding()
 		buffer.present(drawable)

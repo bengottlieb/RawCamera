@@ -78,9 +78,13 @@ import Suite
 			Chronicle.error(error, description: "Bayer texture wrap failed")
 			AppLogger.error("RawCamera: texture wrap failed: \(error.localizedDescription, privacy: .public)")
 		}
+		if frameCount == 1 {
+			AppLogger.info("RawCamera: colour metadata \(frame.color.summary, privacy: .public)")
+		}
 		if frameCount == 1 || frameCount.isMultiple(of: 10) {
 			let levels = frame.levels
-			AppLogger.info("RawCamera: frame \(self.frameCount) \(frame.width)x\(frame.height) active=\(frame.activeArea.width)x\(frame.activeArea.height)@\(frame.activeArea.x),\(frame.activeArea.y) fps=\(self.framesPerSecond, format: .fixed(precision: 2)) black=\(levels.black) white=\(levels.white) levels=\(levels.source.rawValue, privacy: .public)")
+			let stage = renderer?.stage.rawValue ?? 0
+			AppLogger.info("RawCamera: frame \(self.frameCount) \(frame.width)x\(frame.height) active=\(frame.activeArea.width)x\(frame.activeArea.height)@\(frame.activeArea.x),\(frame.activeArea.y) fps=\(self.framesPerSecond, format: .fixed(precision: 2)) black=\(levels.black) white=\(levels.white) levels=\(levels.source.rawValue, privacy: .public) stage=\(stage)")
 		}
 	}
 }

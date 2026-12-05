@@ -1,11 +1,12 @@
 import SharedSettings
 import SwiftUI
 
-/// Full-screen live Bayer RAW view with stats, mode picker, optional raw / processed compare wipe and shutter.
+/// Full-screen live Bayer RAW view with stats, processing-stage stepper, mode picker, optional raw / processed compare wipe and shutter.
 public struct CameraScreen: View {
 	@State private var camera = CameraModel()
 	@Setting(RenderModeKey.self) private var mode
 	@Setting(CompareKey.self) private var isComparing
+	@Setting(ProcessingStageKey.self) private var stage
 	@State private var wipe = WipeGeometry.defaultPosition
 	@Environment(\.scenePhase) private var scenePhase
 
@@ -18,14 +19,15 @@ public struct CameraScreen: View {
 			VStack {
 				CameraStatsView(framesPerSecond: camera.framesPerSecond, formatName: camera.formatName)
 				Spacer()
-				CameraControlsView(mode: $mode, isComparing: $isComparing, isSaving: camera.isSaving) {
-					Task { await camera.saveCurrentFrame(mode: mode) }
+				CameraControlsView(mode: $mode, stage: $stage, isComparing: $isComparing, isSaving: camera.isSaving) {
+					Task { await camera.saveCurrentFrame(mode: mode, stage: stage) }
 				}
 			}
 			.padding()
 		}
 		.preferredColorScheme(.dark)
 		.onChange(of: isComparing, initial: true) { camera.setComparing(isComparing) }
+		.onChange(of: stage, initial: true) { camera.setStage(stage) }
 		.onChange(of: wipe, initial: true) { camera.setWipe(wipe) }
 		// Restarts whenever the app returns from the background; cancellation stops the loop.
 		.task(id: scenePhase == .background) {

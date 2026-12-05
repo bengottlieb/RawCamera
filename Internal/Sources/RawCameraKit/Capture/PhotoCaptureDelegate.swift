@@ -20,7 +20,7 @@ final class PhotoCaptureDelegate: NSObject, AVCapturePhotoCaptureDelegate, Senda
 		let metadata = photo.properties
 		let levels = RawLevels(metadata: metadata, format: format)
 		let area = ActiveArea(metadata: metadata, bufferWidth: CVPixelBufferGetWidth(pixelBuffer), bufferHeight: CVPixelBufferGetHeight(pixelBuffer))
-		finish(.success(RawFrame(pixelBuffer: pixelBuffer, format: format, levels: levels, activeArea: area)))
+		finish(.success(RawFrame(pixelBuffer: pixelBuffer, format: format, levels: levels, activeArea: area, color: ColorMetadata(metadata: metadata))))
 	}
 
 	func photoOutput(_ output: AVCapturePhotoOutput, didFinishCaptureFor resolvedSettings: AVCaptureResolvedPhotoSettings, error: Error?) {

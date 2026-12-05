@@ -4,17 +4,17 @@ import ImageIO
 import Suite
 
 extension CameraModel {
-	/// Saves the frame currently on screen, rendered with `mode`, as a JPEG in Photos.
-	public func saveCurrentFrame(mode: RenderMode) async {
+	/// Saves the frame currently on screen, rendered with `mode` up to `stage`, as a JPEG in Photos.
+	public func saveCurrentFrame(mode: RenderMode, stage: ProcessingStage) async {
 		guard !isSaving, let renderer else { return }
 		isSaving = true
 		defer { isSaving = false }
 		do {
 			guard let frame = renderer.current?.frame else { throw ExportError.noFrame }
-			let jpeg = try await FrameExporter(pipeline: renderer.pipeline).jpegData(for: frame, mode: mode)
-			AppLogger.info("RawCamera: encoded JPEG \(Self.pixelSize(of: jpeg), privacy: .public) mode=\(mode.rawValue, privacy: .public)")
+			let jpeg = try await FrameExporter(pipeline: renderer.pipeline).jpegData(for: frame, mode: mode, stage: stage)
+			AppLogger.info("RawCamera: encoded JPEG \(Self.pixelSize(of: jpeg), privacy: .public) mode=\(mode.rawValue, privacy: .public) stage=\(stage.rawValue)")
 			let identifier = try await PhotoLibrarySaver.save(jpeg: jpeg)
-			Chronicle.track("photo_saved", context: ["asset": .string(identifier), "mode": .string(mode.rawValue)])
+			Chronicle.track("photo_saved", context: ["asset": .string(identifier), "mode": .string(mode.rawValue), "stage": .int(stage.rawValue)])
 			await Achtung.instance.show(toast: Achtung.Toast("Saved", .custom))
 		} catch {
 			Chronicle.error(error, description: "Saving JPEG to Photos failed")
