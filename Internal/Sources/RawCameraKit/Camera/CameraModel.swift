@@ -40,6 +40,7 @@ import Suite
 		state = .running
 		AppLogger.info("RawCamera: capture loop started")
 		while !Task.isCancelled {
+			await waitOutInterruption()
 			do {
 				receive(try await engine.capture())
 			} catch {
@@ -52,6 +53,15 @@ import Suite
 		meter = FrameRateMeter()
 		framesPerSecond = 0
 		AppLogger.info("RawCamera: capture loop stopped")
+	}
+
+	/// Logs an interruption once at its start and once at its end, suspending the loop in between.
+	private func waitOutInterruption() async {
+		guard let reason = await engine.interruptionReason else { return }
+		AppLogger.info("RawCamera: capture interrupted: \(reason, privacy: .public)")
+		Chronicle.track("capture interrupted", description: reason)
+		await engine.waitWhileInterrupted()
+		AppLogger.info("RawCamera: capture resumed")
 	}
 
 	private func prepare() async -> Bool {

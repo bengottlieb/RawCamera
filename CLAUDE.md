@@ -53,6 +53,7 @@ Run long builds in the background; never sleep-poll. Screenshots of the physical
 
 - Bayer formats handled: the four 14-bit `kCVPixelFormatType_14Bayer_*` constants (`rgg4`, `grb4`, `gbr4`, `bgg4`); CFA layout comes from the constant (`BayerFormat`). `CaptureEngine+Format` tries the `.photo` preset first, then walks the device's formats largest-first until `availableRawPhotoPixelFormatTypes` contains one.
 - Black/white levels: read from `AVCapturePhoto.metadata["{DNG}"]` `BlackLevel` / `WhiteLevel` when present, else black 0 / white 16383. The per-frame log line (every 10 frames) says which source was used.
+- Session interruptions (`wasInterrupted` / `interruptionEnded` notifications, observed in `CaptureEngine+Interruption`) pause the capture loop: `CameraModel` logs `RawCamera: capture interrupted: <reason>` and records one Chronicle `capture interrupted` event, then awaits `waitWhileInterrupted()` (also released by task cancellation or the last `stop()`) and logs `RawCamera: capture resumed`, instead of retrying every 250 ms.
 - Shaders live in a Swift string (`BayerShaderSource`) compiled with `makeLibrary(source:)`, not a `.metal` resource.
 - Observed on the iPhone Duo (iPhone19,4, iOS 27.3), rear wide camera, first run 2026-11-30:
   - `.photo` preset offers exactly one RAW format, `bgg4` (14-bit BGGR), and it is Bayer; no device-format walk needed.
