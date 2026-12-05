@@ -49,6 +49,10 @@ actor CaptureEngine {
 		let settings = makeRawSettings(for: format)
 		settings.photoQualityPrioritization = .speed
 		settings.flashMode = .off
+		#if os(iOS)
+			// Every frame is a real photo capture; without this the system shutter sound plays on each one.
+			if output.isShutterSoundSuppressionSupported { settings.isShutterSoundSuppressionEnabled = true }
+		#endif
 		let logsMetadata = !hasLoggedPhoto
 		hasLoggedPhoto = true
 		let id = settings.uniqueID
